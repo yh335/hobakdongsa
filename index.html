@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>일본어 동사 탐험대</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- React & ReactDOM -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <!-- Babel -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <style>
+    @keyframes shake {
+      10%, 90% { transform: translate3d(-1px, 0, 0); }
+      20%, 80% { transform: translate3d(2px, 0, 0); }
+      30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+      40%, 60% { transform: translate3d(4px, 0, 0); }
+    }
+    .shake-animation {
+      animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) infinite;
+      transform: translate3d(0, 0, 0);
+      backface-visibility: hidden;
+      perspective: 1000px;
+    }
+    
+    /* 물고기 둥둥 떠다니는 애니메이션 */
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+      100% { transform: translateY(0px); }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// 1류(う동사)/2류(る동사)/3류(불규칙) 동사 — 모두 4글자 이내
+const VERBS = [
+  // 1류 동사
+  { word: 'かく', type: 'verb', group: 1, translation: '쓰다' },
+  { word: 'きく', type: 'verb', group: 1, translation: '듣다' },
+  { word: 'およぐ', type: 'verb', group: 1, translation: '헤엄치다' },
+  { word: 'はなす', type: 'verb', group: 1, translation: '말하다' },
+  { word: 'まつ', type: 'verb', group: 1, translation: '기다리다' },
+  { word: 'たつ', type: 'verb', group: 1, translation: '서다' },
+  { word: 'かう', type: 'verb', group: 1, translation: '사다' },
+  { word: 'のむ', type: 'verb', group: 1, translation: '마시다' },
+  { word: 'よむ', type: 'verb', group: 1, translation: '읽다' },
+  { word: 'すむ', type: 'verb', group: 1, translation: '살다' },
+  { word: 'あそぶ', type: 'verb', group: 1, translation: '놀다' },
+  { word: 'よぶ', type: 'verb', group: 1, translation: '부르다' },
+  { word: 'とぶ', type: 'verb', group: 1, translation: '날다' },
+  { word: 'いく', type: 'verb', group: 1, translation: '가다' },
+  { word: 'のる', type: 'verb', group: 1, translation: '타다' },
+  { word: 'とる', type: 'verb', group: 1, translation: '잡다' },
+  { word: 'うる', type: 'verb', group: 1, translation: '팔다' },
+  { word: 'けす', type: 'verb', group: 1, translation: '지우다' },
+  { word: 'あるく', type: 'verb', group: 1, translation: '걷다' },
+  { word: 'うたう', type: 'verb', group: 1, translation: '노래하다' },
+  { word: 'はこぶ', type: 'verb', group: 1, translation: '나르다' },
+  // 2류 동사
+  { word: 'たべる', type: 'verb', group: 2, translation: '먹다' },
+  { word: 'みる', type: 'verb', group: 2, translation: '보다' },
+  { word: 'ねる', type: 'verb', group: 2, translation: '자다' },
+  { word: 'おきる', type: 'verb', group: 2, translation: '일어나다' },
+  { word: 'でる', type: 'verb', group: 2, translation: '나가다' },
+  { word: 'あける', type: 'verb', group: 2, translation: '열다' },
+  { word: 'しめる', type: 'verb', group: 2, translation: '닫다' },
+  { word: 'きめる', type: 'verb', group: 2, translation: '정하다' },
+  { word: 'みせる', type: 'verb', group: 2, translation: '보여주다' },
+  { word: 'かりる', type: 'verb', group: 2, translation: '빌리다' },
+  { word: 'いれる', type: 'verb', group: 2, translation: '넣다' },
+  { word: 'わすれる', type: 'verb', group: 2, translation: '잊다' },
+  { word: 'おぼえる', type: 'verb', group: 2, translation: '외우다' },
+  // 3류 동사 (불규칙 동사는 이 두 개뿐이에요)
+  { word: 'する', type: 'verb', group: 3, translation: '하다' },
+  { word: 'くる', type: 'verb', group: 3, translation: '오다' },
+];
+
+const OTHER_WORDS = [
+  { word: 'おおきい', type: 'adj', translation: '크다' },
+  { word: 'ちいさい', type: 'adj', translation: '작다' },
+  { word: 'やすい', type: 'adj', translation: '싸다' },
+  { word: 'たかい', type: 'adj', translation: '비싸다' },
+  { word: 'あつい', type: 'adj', translation: '덥다' },
+  { word: 'さむい', type: 'adj', translation: '춥다' },
+  { word: 'はやい', type: 'adj', translation: '빠르다' },
+  { word: 'おいしい',
